@@ -1,0 +1,23 @@
+# Local inputs and generated outputs
+/data/
+/results/
+*.mat
+*.npy
+*.npz
+*.csv
+*.tsv
+*.h5
+*.hdf5
+*.pt
+*.pkl
+*.pdf
+*.pptx
+*.png
+*.ipynb
+
+# Local Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
