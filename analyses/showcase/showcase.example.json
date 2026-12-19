@@ -1,0 +1,47 @@
+{
+  "paths": {
+    "index_map_path": "data/channel_index.npy",
+    "structural_map_path": "data/region_map.npy"
+  },
+  "mlp_band_decoding": {
+    "output_dir": "results/mlp_band_decoding",
+    "tasks": {
+      "Real_Movement": {"base_dir": "data/real", "day_dirs": ["recording_01"]},
+      "Observed": {"base_dir": "data/observed", "day_dirs": ["recording_01"]},
+      "Imagined": {"base_dir": "data/imagined", "day_dirs": ["recording_01"]}
+    }
+  },
+  "mlp_gesture_trajectories": {
+    "output_dir": "results/mlp_gesture_trajectories",
+    "tasks": {
+      "Real_Movement": {"base_dir": "data/real", "day_dirs": ["recording_01"]},
+      "Observed": {"base_dir": "data/observed", "day_dirs": ["recording_01"]},
+      "Imagined": {"base_dir": "data/imagined", "day_dirs": ["recording_01"]}
+    }
+  },
+  "erp_cross_task": {
+    "output_dir": "results/erp_cross_task",
+    "tasks": {
+      "Real_Movement": {"npz_path": "data/erp_real.npz", "day_dirs": ["session_01"]},
+      "Observed": {"npz_path": "data/erp_observed.npz", "day_dirs": ["session_01"]},
+      "Imagined": {"npz_path": "data/erp_imagined.npz", "day_dirs": ["session_01"]}
+    }
+  },
+  "erp_region_analysis": {
+    "output_dir": "results/erp_region_analysis",
+    "archive_path": "data/real_state3.npz",
+    "session_ids": ["session_01"]
+  },
+  "mahalanobis_heatmaps": {
+    "output_dir": "results/mahalanobis_heatmaps",
+    "sampling_hz": 5,
+    "selected_bands": ["Delta", "Beta", "HG"],
+    "frames": [0, 5, 10, 15, 20],
+    "preprocessing_description": "Describe the preparation of the selected smoothed features here.",
+    "tasks": {
+      "Real_Movement": {"base_dir": "data/real", "day_dirs": ["recording_01"]},
+      "Observed": {"base_dir": "data/observed", "day_dirs": ["recording_01"]},
+      "Imagined": {"base_dir": "data/imagined", "day_dirs": ["recording_01"], "excluded_days": []}
+    }
+  }
+}

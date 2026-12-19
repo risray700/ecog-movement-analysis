@@ -5,34 +5,21 @@ import gc
 import numpy as np
 import matplotlib.pyplot as plt
 
+from showcase_config import parse_config
+
 # =========================================================================
-# 1. CONFIGURATION & EXACT WORKSPACE PATHS
+# 1. CONFIGURATION
 # =========================================================================
-# Path pointing directly to where the cache archive file lives
-BASE_DIR = '/home/glabubuntu1/Downloads/Rishab Datafebruary20/RealMovementData/ObjectGraspImagined'
-SAVE_DIR = '/home/glabubuntu1/Downloads/Rishab Datafebruary20/RealMovementERPresults'
-NPY_PATH = '/home/glabubuntu1/Downloads/Rishab Datafebruary20/structural_map_wide_11x23.npy'
-INDEX_MAP_PATH = '/home/glabubuntu1/Downloads/Rishab Datafebruary20/finalchannel_index_map_11x23.npy'
+settings = parse_config("erp_region_analysis", "Compare regional ERP responses in real movement.")
+SAVE_DIR = settings["output_dir"]
+NPY_PATH = settings["structural_map_path"]
+INDEX_MAP_PATH = settings["index_map_path"]
+DAY_DIRS = settings["session_ids"]
 
 os.makedirs(SAVE_DIR, exist_ok=True)
 
-# Select only these specific sessions out of the consolidated .npz matrix
-DAY_DIRS = [
-    "094849", "095517", "100014", "100432", "101019", 
-    "101502", "101937", "102420", "102835", "103306", 
-    "132908", "133519", "133547", "133911", "134100", 
-    "134136", "134224", "134539", "134746", "134938", 
-    "135336", "135343", "135704", "135917", "140236", 
-    "140740", "140844", "141054", "141724", "141821", 
-    "141913", "142537", "142620", "142723", "143343", 
-    "143755", "144148", "144620", "144659", "145229", 
-    "145635"
-]
-
 SELECTED_BAND = 'HG'  
 STATE_TO_ANALYZE = 3
-TARGET_HZ = 5  
-CACHE_FILENAME = f"ecog_cache_hz{TARGET_HZ}_state{STATE_TO_ANALYZE}.npz"
 
 BAND_SLICES = {
     'HG':    slice(1536, None),
@@ -72,7 +59,7 @@ print("=========================================\n")
 # =========================================================================
 # 3. DIRECTLY LOAD AND FILTER ARCHIVE BY SELECTED DAY_DIRS
 # =========================================================================
-npz_path = os.path.join(BASE_DIR, CACHE_FILENAME)
+npz_path = settings["archive_path"]
 print(f"Opening consolidated archive: {npz_path}")
 
 if not os.path.exists(npz_path):

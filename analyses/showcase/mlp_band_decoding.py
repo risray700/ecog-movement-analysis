@@ -21,6 +21,7 @@ import warnings
 
 # Import your custom data loading pipeline directly
 from LoadSmoothNeuralFeatures import load_neural_features
+from showcase_config import parse_config
 
 warnings.filterwarnings("ignore")
 
@@ -51,46 +52,11 @@ BATCH_SIZE    = 32
 LEARNING_RATE = 0.0005
 DEVICE        = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-# Output Parent Directory
-OUTPUT_BASE_DIR = '/home/glabubuntu1/Downloads/Rishab Datafebruary20/mlpFIXEDmapoutputs'
-
-# Mapping File Configuration
-INDEX_MAP_PATH = '/home/glabubuntu1/Downloads/Rishab Datafebruary20/finalchannel_index_map_11x23.npy'
-
-# Master Task Configuration with explicit paths
+settings = parse_config("mlp_band_decoding", "Train MLP gesture decoders by frequency band.")
+INDEX_MAP_PATH = settings["index_map_path"]
 TASK_CONFIG = {
-    "Real_Movement": {
-        "base_dir": "/home/glabubuntu1/Downloads/Rishab Datafebruary20/RealMovementData/ObjectGraspImagined", 
-        "day_dirs": [
-            "094849", "095517", "100014", "100432", "101019", "101502", 
-            "101937", "102420", "102835", "103306", "132908", "133519", 
-            "133547", "133911", "134100", "134136", "134224", "134539", 
-            "134746", "134938", "135336", "135343", "135704", "135917", 
-            "140236", "140740", "140844", "141054", "141724", "141821", 
-            "141913", "142537", "142620", "142723", "143343", "143755", 
-            "144148", "144620", "144659", "145229", "145635"
-        ],
-        "save_dir": os.path.join(OUTPUT_BASE_DIR, "MLP_Outputs_RealMovement")
-    },
-    "Observed": {
-        "base_dir": "/home/glabubuntu1/Downloads/Rishab Datafebruary20/Visuallyreacteddata/ObjGrasp_obs/ObjectGraspImagined",
-        "day_dirs": [
-            '133207', '134345', '134905', '135157', '135822', '140316', 
-            '140422', '140654', '141149', '141254', '141501', '142133', 
-            '142216', '142313', '142940', '143021', '143128', '144213', '145228'
-        ],
-        "save_dir": os.path.join(OUTPUT_BASE_DIR, "MLP_Outputs_Observed")
-    },
-    "Imagined": {
-        "base_dir": "/home/glabubuntu1/Downloads/Rishab Datafebruary20/PURELYIMAGINEDgraspdata/ObjectGraspImagined",
-        "day_dirs": [
-            '131841', '132456', '132828', '132857', '133258', '133657',
-            '134040', '135012',
-            '140003', '143511', '144030',
-            '144550', '145341', '150104'
-        ],
-        "save_dir": os.path.join(OUTPUT_BASE_DIR, "MLP_Outputs_Imagined")
-    }
+    name: dict(task, save_dir=os.path.join(settings["output_dir"], f"MLP_Outputs_{name}"))
+    for name, task in settings["tasks"].items()
 }
 
 # =============================================================================

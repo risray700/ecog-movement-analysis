@@ -21,3 +21,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .DS_Store
+
+# Local showcase paths and cohort settings
+showcase.local.json

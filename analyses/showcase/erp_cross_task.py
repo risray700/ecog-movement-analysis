@@ -1,36 +1,19 @@
-# /home/glabubuntu1/Downloads/Rishab Datafebruary20/ALLtaskcomparisonERP25rawnonorm # %%
 import os
 import gc
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.stats as stats
 
+from showcase_config import parse_config
+
 # =========================================================================
 # 1. CONFIGURATION, MAPPINGS & STATE SELECTOR
 # =========================================================================
-TASK_CONFIG = {
-    "Real_Movement": {
-        "npz_path": "/home/glabubuntu1/Downloads/Rishab Datafebruary20/all_bands_25hzRealmovement.npz",
-        "day_dirs": ["094849", "095517", "100014", "100432", "101019", "101502", "101937", "102420", "102835", "103306", "132908", "133519", "133547", "133911", "134100", "134136", "134224", "134539", "134746", "134938", "135336", "135343", "135704", "135917", "140236", "140740", "140844", "141054", "141724", "141821", "141913", "142537", "142620", "142723", "143343", "143755", "144148", "144620", "144659", "145229", "145635"]
-    },
-    "Observed": {
-        "npz_path": "/home/glabubuntu1/Downloads/Rishab Datafebruary20/all_bands_25hzObserved.npz",
-        "day_dirs": ['133207', '134345', '134905', '135157', '135822', '140316', '140422', '140654', '141149', '141254', '141501', '142133', '142216', '142313', '142940', '143021', '143128', '144213', '145228']
-    },
-    "Imagined": {
-        "npz_path": "/home/glabubuntu1/Downloads/Rishab Datafebruary20/all_bands_25hzImagined.npz",
-        "day_dirs": [
-        '131841', '132456', '132828', '132857', '133258', '133657',
-        '134040', '135012', '135253',
-        '140003', '140057', '143511', '144030',
-        '144550', '145341', '150104',
-        ]
-    }
-}
-
-BASE_SAVE_DIR = '/home/glabubuntu1/Downloads/Rishab Datafebruary20/ALLtaskcomparisonERP25rawnonorm'
-STRUCTURAL_PATH = '/home/glabubuntu1/Downloads/Rishab Datafebruary20/structural_map_wide_11x23.npy'
-INDEX_MAP_PATH = '/home/glabubuntu1/Downloads/Rishab Datafebruary20/finalchannel_index_map_11x23.npy'
+settings = parse_config("erp_cross_task", "Compare ERP responses across paradigms.")
+TASK_CONFIG = settings["tasks"]
+BASE_SAVE_DIR = settings["output_dir"]
+STRUCTURAL_PATH = settings["structural_map_path"]
+INDEX_MAP_PATH = settings["index_map_path"]
 
 BANDS_TO_PROCESS = ['HG', "Beta", "Delta"]
 GROUP_MAP = {'Delta': 0, 'Theta': 1, 'Mu': 2, 'Beta': 3, 'LG': 4, 'Gamma1': 4, 'HG': 5, 'Gamma2': 5}

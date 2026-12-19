@@ -1,7 +1,7 @@
 """Ordinary per-electrode Mahalanobis maps + conditional GLS gesture tests.
 
 The distance remains descriptive. P-values concern adjusted signal means,
-not the biased positive distance estimate or crossnobis. See README.txt.
+not the biased positive distance estimate or crossnobis. See README.md.
 Imports are safe. Run --help; configuration specifies actual data and metadata.
 """
 from pathlib import Path
@@ -10,6 +10,7 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 from scipy import stats
+from showcase_config import DEFAULT_CONFIG, read_config
 
 DEAD=(107,112,117)
 PAIRS=list(combinations(range(6),2))
@@ -129,26 +130,25 @@ def test_features(Y,y,runs,position,rho):
   pp.append(2*stats.t.sf(abs(tv),df));diff.append(delta);se.append(stderr)
  return dict(p=p,F=F,pair_p=np.array(pp),difference=np.array(diff),se=np.array(se),df=df)
 
-def load_with_metadata(cfg, task):
- """Run the user's loader unchanged, attaching source metadata at successful append.
+def load_legacy_loader(loader_dir, task):
+ """Attach source metadata to an existing lab loader when explicitly configured.
 
  This instruments the loader function in memory; it does not change its feature
  extraction, baseline correction, file order, filtering or on-disk source.
  """
- sys.path.insert(0,str(Path(cfg.get('loader_dir',Path(__file__).parent)).resolve()))
+ sys.path.insert(0,str(Path(loader_dir).resolve()))
  module=importlib.import_module('LoadSmoothNeuralFeatures')
  fn=module.load_neural_features;tree=ast.parse(textwrap.dedent(inspect.getsource(fn)))
  captured=[]
  def capture(ctx):
   file=next((ctx[k] for k in ['f','file_path','filepath','mat_file','file'] if isinstance(ctx.get(k),(str,Path)) and str(ctx[k]).lower().endswith('.mat')),None)
   if file is None:raise ValueError('Cannot identify source MAT path inside loader; supported names: f, file_path, filepath, mat_file, file.')
-  file=Path(file);dates=re.findall(r'20[0-9]{6}',str(file));day=dates[-1] if dates else 'date_not_in_path'
   data=ctx.get('data_dict',{});position=None
   for key in ['TrialNumber','TrialNum','TrialIndex']:
    if key in data:
     v=np.asarray(data[key]).reshape(-1)
     if len(v)==1 and np.isfinite(v[0]):position=int(v[0]);break
-  captured.append(dict(source=str(file),day=day,run=str(file.parent),native_position=position))
+  captured.append(dict(source=str(file),native_position=position))
  class Attach(ast.NodeTransformer):
   count=0
   def visit_Expr(self,node):
@@ -164,6 +164,19 @@ def load_with_metadata(cfg, task):
  result=namespace[fn.__name__](base_dir=task['base_dir'],day_dirs=task['day_dirs'])
  features,targets,indices=result[:3]
  if len(features)!=len(captured):raise ValueError('Source metadata and successful loader trials differ in length.')
+ return features, targets, indices, captured
+
+def load_with_metadata(cfg, task):
+ if cfg.get('loader_dir'):
+  features,targets,_,captured=load_legacy_loader(cfg['loader_dir'],task)
+ else:
+  from LoadSmoothNeuralFeatures import load_neural_features
+
+  features,targets,_,captured=load_neural_features(task['base_dir'],task['day_dirs'],include_sources=True)
+ for item in captured:
+  file=Path(item['source']);dates=re.findall(r'20[0-9]{6}',str(file))
+  item['day']=dates[-1] if dates else 'date_not_in_path'
+  item['run']=str(file.parent)
  # Trial number if available, otherwise natural filename order within each source
  # directory. This fallback is documented, not inferred from gesture labels.
  def natural(path):return [int(t) if t.isdigit() else t.lower() for t in re.split(r'(\d+)',Path(path).name)]
@@ -187,7 +200,7 @@ def load_with_metadata(cfg, task):
  return np.stack(arrays),y,np.array([m['run'] for m in meta]),np.array([m['position'] for m in meta]),bands,meta
 
 def run(config):
- cfg=json.loads(Path(config).read_text());out=Path(cfg['output_dir']);out.mkdir(parents=True,exist_ok=True)
+ cfg=read_config(config,'mahalanobis_heatmaps');out=Path(cfg['output_dir']);out.mkdir(parents=True,exist_ok=True)
  frames=cfg.get('frames',[0,5,10,15,20]);bands=cfg['selected_bands'];rate=cfg.get('sampling_hz',5)
  grid=np.load(cfg['index_map_path']).astype(float)
  if grid.shape==(11,23):grid=grid.T
@@ -196,9 +209,10 @@ def run(config):
  channels=np.array([i for i in range(256) if i not in DEAD]);omni=[];pairs=[];trends=[];audit=[];cv_distance_rows=[];cv_slope_rows=[]
  for paradigm,original_task in cfg['tasks'].items():
   task=dict(original_task)
-  if paradigm.lower()=='imagined':task['day_dirs']=[v for v in task['day_dirs'] if str(v)!='20260303']
+  excluded_days=set(map(str,task.get('excluded_days',[])))
+  task['day_dirs']=[v for v in task['day_dirs'] if str(v) not in excluded_days]
   X,y,runs,position,names,meta=load_with_metadata(cfg,task)
-  keep=np.array([not (paradigm.lower()=='imagined' and m['day']=='20260303') for m in meta]);nexcluded=int((~keep).sum())
+  keep=np.array([m['day'] not in excluded_days for m in meta]);nexcluded=int((~keep).sum())
   X,y,runs,position=X[keep],y[keep],runs[keep],position[keep];meta=[m for m,k in zip(meta,keep) if k]
   pd.DataFrame(meta).to_csv(out/f'{paradigm}_trial_metadata.csv',index=False)
   prep=cfg['preprocessing_description']
@@ -342,6 +356,6 @@ def self_test():
  print(json.dumps(dict(status='passed',scope='Gaussian model calibration only, not validation of real recording assumptions',checks=checks),indent=2))
 
 if __name__=='__main__':
- ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--config',default=str(Path(__file__).with_name('config_5hz.json')));ap.add_argument('--self-test',action='store_true');args=ap.parse_args()
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--config',default=DEFAULT_CONFIG);ap.add_argument('--self-test',action='store_true');args=ap.parse_args()
  if args.self_test:self_test()
  else:run(args.config)
