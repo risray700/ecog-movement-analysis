@@ -6,6 +6,10 @@ Analysis code for human ECoG recordings from Object Grasp and Robot 3D Arrow. Th
 
 The [PCA analysis](pca_analysis/README.md) includes movement separation across frequency bands, electrode-region comparisons, and the Robot open-loop versus closed-loop comparison.
 
+## Neural decoding and state analysis
+
+The [showcase analysis scripts](analyses/showcase/README.md) cover MLP gesture decoding, ERP comparisons, Mahalanobis heatmaps, and MLP gesture trajectories.
+
 To try the distance calculation on synthetic trials, run these commands from the repository root with Python 3.13.
 
 ```bash
